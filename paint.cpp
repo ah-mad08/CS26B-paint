@@ -1093,8 +1093,9 @@
                 }
                 else
                 {
-                    endX = pos.x;
                     endY = pos.y;
+                    endX = pos.x;
+                    
 
                     int radius = sqrt((endX - startX) * (endX - startX)
                         + (endY - startY) * (endY - startY));
