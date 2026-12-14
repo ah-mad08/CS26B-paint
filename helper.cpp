@@ -158,6 +158,18 @@ bool is_key_pressed(int key_code) {
     return g_window_open && IsKeyPressed(key_code);
 }
 
+int get_char_pressed()
+{
+    if (g_window_open)
+    {
+        return GetCharPressed();
+    }
+    else
+    {
+        return 0;
+    }
+}
+
 double get_time() {
     if (!g_window_open) return 0.0;
     return GetTime();

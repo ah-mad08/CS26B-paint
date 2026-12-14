@@ -39,7 +39,7 @@ bool is_mouse_right_pressed();
 
 bool is_key_down(int key_code);     // true in every frame while the key is held
 bool is_key_pressed(int key_code);  // true only in the one frame the key goes down
-
+int get_char_pressed();
 // ---------------------------------------------------------------------------
 // Time
 // ---------------------------------------------------------------------------
