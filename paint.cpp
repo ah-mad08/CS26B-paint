@@ -42,6 +42,7 @@
     bool lineStarted = false;
     
 
+    const int FILL = 16;
     //*********************
     //FOR CROP FIUUNCTION
     bool cropMode = false;
@@ -721,6 +722,93 @@
         }
     }
     
+    void clearCanvas(Picture& p)
+    {
+        int y = 0;
+
+        while (y < p.H)
+        {
+            int x = 0;
+
+            while (x < p.W)
+            {
+                p.pic[y][x][0] = 245;
+                p.pic[y][x][1] = 250;
+                p.pic[y][x][2] = 250;
+
+                x++;
+            }
+
+            y++;
+        }
+    }
+
+    void fill(Picture& p, int sx, int sy, int r, int g, int b)
+    {
+        if (sx < 0 || sx >= p.W || sy < 0 || sy >= p.H)
+            return;
+
+        unsigned char oldR = p.pic[sy][sx][0];
+        unsigned char oldG = p.pic[sy][sx][1];
+        unsigned char oldB = p.pic[sy][sx][2];
+
+        if (oldR == r && oldG == g && oldB == b)
+            return;
+
+        static int qx[1000000];
+        static int qy[1000000];
+
+        int front = 0;
+        int rear = 0;
+
+        qx[rear] = sx;
+        qy[rear] = sy;
+        rear++;
+
+        p.pic[sy][sx][0] = r;
+        p.pic[sy][sx][1] = g;
+        p.pic[sy][sx][2] = b;
+
+        while (front < rear)
+        {
+            int x = qx[front];
+            int y = qy[front];
+            front++;
+
+            int nx[4] = { x - 1, x + 1, x, x };
+            int ny[4] = { y, y, y - 1, y + 1 };
+
+            int i = 0;
+
+            while (i < 4)
+            {
+                int a = nx[i];
+                int c = ny[i];
+
+                if (a >= 0 && a < p.W && c >= 0 && c < p.H)
+                {
+                    if (p.pic[c][a][0] == oldR &&
+                        p.pic[c][a][1] == oldG &&
+                        p.pic[c][a][2] == oldB)
+                    {
+                        p.pic[c][a][0] = r;
+                        p.pic[c][a][1] = g;
+                        p.pic[c][a][2] = b;
+
+                        if (rear < 1000000)
+                        {
+                            qx[rear] = a;
+                            qy[rear] = c;
+                            rear++;
+                        }
+                    }
+                }
+
+                i++;
+            }
+        }
+    }
+
     int main() {
 
         int choice;
@@ -963,6 +1051,182 @@
                     textStarted = false;
                 }
             }
+
+
+
+
+
+
+            //for raylib buttons 
+
+            if (is_mouse_left_pressed())
+            {
+                Position screenPos = get_screen_mouse_pos();
+
+                if (screenPos.x >= 0 && screenPos.x <= 155)
+                {
+                    if (screenPos.y >= 65 && screenPos.y < 113)
+                        selectedTool = BRUSH;
+
+                    else if (screenPos.y >= 130 && screenPos.y < 178)
+                        selectedTool = LINE;
+
+                    else if (screenPos.y >= 195 && screenPos.y < 243)
+                        selectedTool = RECTANGLE;
+
+                    else if (screenPos.y >= 260 && screenPos.y < 308)
+                        selectedTool = CIRCLE;
+
+                    else if (screenPos.y >= 325 && screenPos.y < 373)
+                        selectedTool = TRIANGLE;
+
+                    else if (screenPos.y >= 390 && screenPos.y < 438)
+                        selectedTool = ARC;
+
+                    else if (screenPos.y >= 455 && screenPos.y < 503)
+                        selectedTool = TEXT;
+
+                    else if (screenPos.y >= 520 && screenPos.y < 568)
+                        selectedTool = FILL;
+
+                    else if (screenPos.y >= 585 && screenPos.y < 633)
+                        clearCanvas(img);
+
+                    // Do not treat a panel click as a canvas click.
+                    continue;
+                }
+            }
+
+            // RIGHT PANEL COLOR BUTTONS
+            if (is_mouse_left_pressed())
+            {
+                Position screenPos = get_screen_mouse_pos();
+
+                if (screenPos.x >= 1220 && screenPos.x <= 1355 &&
+                    screenPos.y >= 75 && screenPos.y <= 210)
+                {
+                    int i = 0;
+
+                    while (i < 9)
+                    {
+                        int x = 1220 + (i % 3) * 50;
+                        int y = 75 + (i / 3) * 50;
+
+                        if (screenPos.x >= x && screenPos.x <= x + 35 &&
+                            screenPos.y >= y && screenPos.y <= y + 35)
+                        {
+                            selectedColor = i;
+                            break;
+                        }
+
+                        i++;
+                    }
+
+                    continue;
+                }
+            }
+
+
+            // RIGHT PANEL EFFECT BUTTONS
+            if (is_mouse_left_pressed())
+            {
+                Position screenPos = get_screen_mouse_pos();
+
+                if (screenPos.x >= 1215 && screenPos.x <= 1380)
+                {
+                    if (screenPos.y >= 305 && screenPos.y < 353)
+                    {
+                        cropMode = true;
+                        cropReady = false;
+                        cropDragging = false;
+                        selectedTool = CROP;
+                    }
+
+                    else if (screenPos.y >= 370 && screenPos.y < 418)
+                        selectedTool = SCALE;
+
+                    else if (screenPos.y >= 435 && screenPos.y < 483)
+                        selectedTool = STRETCH;
+
+                    else if (screenPos.y >= 500 && screenPos.y < 548)
+                        selectedTool = MIRROR;
+
+                    else if (screenPos.y >= 565 && screenPos.y < 613)
+                        selectedTool = BORDER;
+
+                    else if (screenPos.y >= 630 && screenPos.y < 678)
+                        selectedTool = FRAME;
+
+                    else if (screenPos.y >= 695 && screenPos.y < 743)
+                        selectedTool = TINT;
+
+                    else if (screenPos.y >= 760 && screenPos.y < 808)
+                        selectedTool = GREY;
+
+                    else if (screenPos.y >= 825 && screenPos.y < 873)
+                        selectedTool = RED;
+
+                    
+                }
+            }
+
+            // EXECUTE EFFECTS WHEN CLICKED
+
+            if (is_mouse_left_pressed())
+            {
+                // MIRROR
+                if (selectedTool == MIRROR)
+                {
+                    mirror(img);
+                    selectedTool = BRUSH;
+                }
+
+                // BORDER
+                else if (selectedTool == BORDER)
+                {
+                    border(img, 10, 255, 0, 0);
+                    selectedTool = BRUSH;
+                }
+
+                // FRAME
+                else if (selectedTool == FRAME)
+                {
+                    frame(img, 20, 150, 75, 0);
+                    selectedTool = BRUSH;
+                }
+
+                // SCALE
+                else if (selectedTool == SCALE)
+                {
+                    int newW, newH;
+
+                    cout << "Enter new width: ";
+                    cin >> newW;
+
+                    cout << "Enter new height: ";
+                    cin >> newH;
+
+                    scale(img, newW, newH);
+                    selectedTool = BRUSH;
+                }
+
+                // STRETCH
+                else if (selectedTool == STRETCH)
+                {
+                    int newW, newH;
+
+                    cout << "Enter new width: ";
+                    cin >> newW;
+
+                    cout << "Enter new height: ";
+                    cin >> newH;
+
+                    stretch(img, newW, newH);
+                    selectedTool = BRUSH;
+                }
+            }
+
+
             //for readnumber and brush size 
             
             //if (selectedTool == BRUSH && is_key_pressed('B'))
@@ -1061,20 +1325,39 @@
             // GREY TOOL
             if (selectedTool == GREY && is_mouse_left_pressed())
             {
+                cout << "Applying GREY...\n";
+
                 grey(img);
+
+                cout << "GREY applied successfully!\n";
+
                 selectedTool = BRUSH;
             }
 
             // RED TOOL
             if (selectedTool == RED && is_mouse_left_pressed())
             {
+                cout << "Applying RED...\n";
+
                 red(img);
+
+                cout << "RED applied successfully!\n";
+
                 selectedTool = BRUSH;
             }
 
+            //fill function
+            if (selectedTool == FILL && is_mouse_left_pressed())
+            {
+                Position pos = get_mouse_pos();
 
+                fill(img, pos.x, pos.y,
+                    colors[selectedColor][0],
+                    colors[selectedColor][1],
+                    colors[selectedColor][2]);
 
-
+                selectedTool = BRUSH;
+            }
 
 
 
@@ -1269,11 +1552,13 @@
            
             if (is_key_pressed('G'))
             {
+                cout << "grey tint active";
                 selectedTool = GREY;
             }
 
             if (is_key_pressed('V'))
             {
+                cout << "red tint active";
                 selectedTool = RED;
             }
 
@@ -1412,6 +1697,23 @@
                 }
             }
 
+
+
+            //******************
+           //clear screen
+            if (is_key_pressed('X'))
+            {
+                clearCanvas(img);
+                selectedTool = BRUSH;
+            }
+
+            // FILL TOOL
+            if (is_key_pressed('F'))
+            {
+                selectedTool = FILL;
+            }
+
+            
 
 
 
