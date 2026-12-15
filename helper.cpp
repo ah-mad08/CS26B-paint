@@ -282,9 +282,9 @@ int get_char_pressed()
         return GetCharPressed();
     }
     else
-    {
+    
         return 0;
-    }
+    
 }
 
 double get_time() {
