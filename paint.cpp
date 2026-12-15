@@ -10,6 +10,8 @@
     using namespace std;
 
     Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
+    Picture originalImg;
+
     int startX, startY, endX, endY;//global veriables for the cordinates 
 
     // the intailization of the funtionalities 
@@ -17,16 +19,23 @@
     const int LINE = 0;
     const int BRUSH = 1;
     const int SCALE = 2;
+   
     const int RECTANGLE = 3;
     const int CIRCLE = 4;
     const int TRIANGLE = 5;
     const int ARC = 6;
     
+    const int TEXT = 7;
+
     const int CROP = 8;
     const int STRETCH = 9;
     const int FRAME = 10;
     const int BORDER = 11;
     const int MIRROR = 12;
+
+    const int TINT = 13;
+    const int GREY = 14;
+    const int RED = 15;
 
     int selectedColor = 0;
     int selectedTool = BRUSH;
@@ -45,7 +54,7 @@
 
     //************************
     //for text typing 
-    const int TEXT = 2;
+    
 
     bool textStarted = false;
     int textX, textY;
@@ -57,6 +66,16 @@
     bool shapeStarted = false;
     int triangleStep = 0;
     //*****************************/
+
+
+
+    //*******************
+    //for read(will linked it in the brush size )
+    int brushSize = 5;
+    char numberText[10] = "";
+    int numberCount = 0;
+    bool sizeInput = false;
+    //********************
 
 
 
@@ -619,10 +638,89 @@
         }
     }
 
+    int read_number(char numberText[])
+    {
+        int number = 0;
+        int i = 0;
 
+        while (numberText[i] != '\0')
+        {
+            if (numberText[i] < '0' || numberText[i] > '9')
+                return -1;
 
+            number = number * 10 + (numberText[i] - '0');
+            i++;
+        }
 
+        return number;
+    }
 
+    void tint(Picture& p, Picture& original, int r, int g, int b)
+    {
+        int y = 0;
+
+        while (y < p.H)
+        {
+            int x = 0;
+
+            while (x < p.W)
+            {
+                p.pic[y][x][0] = (original.pic[y][x][0] + r) / 2;
+                p.pic[y][x][1] = (original.pic[y][x][1] + g) / 2;
+                p.pic[y][x][2] = (original.pic[y][x][2] + b) / 2;
+
+                x++;
+            }
+
+            y++;
+        }
+    }
+
+    void red(Picture& p)
+    {
+        int y = 0;
+
+        while (y < p.H)
+        {
+            int x = 0;
+
+            while (x < p.W)
+            {
+                p.pic[y][x][1] = 0;
+                p.pic[y][x][2] = 0;
+
+                x++;
+            }
+
+            y++;
+        }
+    }
+    
+    void grey(Picture& p)
+    {
+        int y = 0;
+
+        while (y < p.H)
+        {
+            int x = 0;
+
+            while (x < p.W)
+            {
+                int average = (p.pic[y][x][0] +
+                    p.pic[y][x][1] +
+                    p.pic[y][x][2]) / 3;
+
+                p.pic[y][x][0] = average;
+                p.pic[y][x][1] = average;
+                p.pic[y][x][2] = average;
+
+                x++;
+            }
+
+            y++;
+        }
+    }
+    
     int main() {
 
         int choice;
@@ -692,7 +790,30 @@
         //*****
         cout << "First pixel: "<< (int)img.pic[0][0][0] << " "<< (int)img.pic[0][0][1] << " "  << (int)img.pic[0][0][2] << endl;
 
+        originalImg.W = img.W;
+        originalImg.H = img.H;
 
+        int y = 0;
+
+        while (y < img.H)
+        {
+            int x = 0;
+
+            while (x < img.W)
+            {
+                int c = 0;
+
+                while (c < 3)
+                {
+                    originalImg.pic[y][x][c] = img.pic[y][x][c];
+                    c++;
+                }
+
+                x++;
+            }
+
+            y++;
+        }
 
 
 
@@ -728,7 +849,7 @@
                 }
             }
 
-            if ((selectedTool == BRUSH || selectedTool == TEXT) && is_mouse_left_down() && !cropMode)
+            if ((selectedTool == BRUSH || selectedTool == TEXT || selectedTool == TINT) && is_mouse_left_down() && !cropMode)
             {
                 Position pos = get_mouse_pos();
 
@@ -842,14 +963,124 @@
                     textStarted = false;
                 }
             }
+            //for readnumber and brush size 
+            
+            //if (selectedTool == BRUSH && is_key_pressed('B'))
+            //{
+            //    cout << "enter the size";
+            //    sizeInput = true;
+            //    numberCount = 0;
+            //    numberText[0] = '\0';
+            //}
+            //if (sizeInput)
+            //{
+            //    int key = get_char_pressed();
+
+            //    if (key >= '0' && key <= '9' && numberCount < 9)
+            //    {
+            //        numberText[numberCount] = key;
+            //        numberCount++;
+            //        numberText[numberCount] = '\0';
+            //    }
+
+            //    if (is_key_pressed(259) && numberCount > 0)
+            //    {
+            //        numberCount--;
+            //        numberText[numberCount] = '\0';
+            //    }
+
+            //    if (is_key_pressed(257))
+            //    {
+            //        int newSize = read_number(numberText);
+
+            //        if (newSize >= 1 && newSize <= 100)
+            //        {
+            //            brushSize = newSize;
+            //        }
+
+            //        sizeInput = false;
+            //    }
+            //}
+
+           
+/***************************************************/
+            // Activate brush size input
+            if (selectedTool == BRUSH && is_key_pressed('B'))
+            {
+                sizeInput = true;
+                numberCount = 0;
+                numberText[0] = '\0';
+            }
+
+            // Take input from keyboard
+            if (sizeInput)
+            {
+                int key = get_char_pressed();
+
+                if (key >= '0' && key <= '9' && numberCount < 9)
+                {
+                    numberText[numberCount] = key;
+                    numberCount++;
+                    numberText[numberCount] = '\0';
+                }
+
+                // Backspace
+                if (is_key_pressed(259) && numberCount > 0)
+                {
+                    numberCount--;
+                    numberText[numberCount] = '\0';
+                }
+
+                // Enter
+                if (is_key_pressed(257))
+                {
+                    int newSize = read_number(numberText);
+
+                    if (newSize >= 1 && newSize <= 100)
+                    {
+                        brushSize = newSize;
+                    }
+
+                    sizeInput = false;
+                }
+            }
             
             
-            
-            
-            
-            
-            
-            
+            //TINT KA LIA 
+            if (selectedTool == TINT && is_mouse_left_pressed())
+            {
+                tint(img, originalImg,
+                    colors[selectedColor][0],
+                    colors[selectedColor][1],
+                    colors[selectedColor][2]);
+
+                selectedTool = BRUSH;
+            }
+
+
+            // GREY TOOL
+            if (selectedTool == GREY && is_mouse_left_pressed())
+            {
+                grey(img);
+                selectedTool = BRUSH;
+            }
+
+            // RED TOOL
+            if (selectedTool == RED && is_mouse_left_pressed())
+            {
+                red(img);
+                selectedTool = BRUSH;
+            }
+
+
+
+
+
+
+
+
+
+
             
             //*******************************
             //*******************************
@@ -1020,6 +1251,8 @@
             //    // Test text
             //    text(img, 100, 150, "HELLO", 5, 255, 0, 0);
             //}
+        
+            //text ka lia 
             if (is_key_pressed('9'))
             {
                 selectedTool = TEXT;
@@ -1028,6 +1261,21 @@
                 cout << "Text tool activated\n";
             }
 
+//****************************************
+            if (is_key_pressed('I'))
+            {
+                selectedTool = TINT;
+            }
+           
+            if (is_key_pressed('G'))
+            {
+                selectedTool = GREY;
+            }
+
+            if (is_key_pressed('V'))
+            {
+                selectedTool = RED;
+            }
 
 
             //SHAPES
@@ -1057,6 +1305,8 @@
                 selectedTool = ARC;
             }
 
+            
+            
             Position pos = get_mouse_pos();
 
             // RECTANGLE
