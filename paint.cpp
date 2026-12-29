@@ -905,7 +905,7 @@
 
 
 
-        while (display(img, 60)) {
+        while (display(img, 60) {
             
 
             if (is_key_pressed('Q')) {
@@ -1030,7 +1030,7 @@
                 int ch = get_char_pressed();
 
                 while (ch > 0)
-                {
+                { 
                     char letter[2];
 
                     letter[0] = (char)ch;
@@ -1056,7 +1056,7 @@
 
 
 
-
+//raylib pa
             //for raylib buttons 
 
             if (is_mouse_left_pressed())
